@@ -30,6 +30,8 @@ user requirement change, not a gate failure).
 
 **D14 (user, 2026-12-08):** all downloads inside the env (`.venv/src/TRIDENT`, `.venv/cache/*`); R0 checks it. Data layout on pathorad3090 verified by simulation: labels from `mIDH` in train.csv/train_set_DX.csv (agree), 51/49, `coords_trident_output/` ignored, `mMGMT` not mistaken for the label.
 
+**D15 (user, 2026-12-08):** conda-only env; fixed `_lib.sh` activation (conda envs have no bin/activate → would have run base python). Tested with a throwaway conda env: correct python, identity check True/False, missing env stops.
+
 **Correction edges used:** B3 ×2 (extra-arg forwarding; numpy-2 repr in gate message), both accepted on attempt 1.
 Lead self-fixes: `run_all.sh --list` side effect (created empty `~/noammajor/IDH_task/results/logs`, removed);
 `check_env` now checks ipykernel; nbconvert kernel pinned.

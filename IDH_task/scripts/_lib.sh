@@ -8,7 +8,7 @@
 #      Every variable is exported (set -a) so the python checks we launch see the same values,
 #      and IDH_CONFIG is exported so src/common.py reads the very same file.
 #   4. loads secrets.env (HF_TOKEN) if present — the token is never printed
-#   5. activates the venv ($VENV) if it exists
+#   5. activates the conda env ($VENV); stops if it does not exist
 #   6. resolves GPUS=auto (0 if `nvidia-smi -L` works, else -1 = CPU) and
 #      SEGMENTER=auto (hest on GPU, otsu on CPU)
 #   7. defines log() and run_and_tee() (writes $RESULTS/logs/<step>.log)
@@ -42,17 +42,23 @@ for _sec in "${WORK_ROOT:-}/secrets.env" "$PROJECT_DIR/secrets.env"; do
 done
 unset _sec
 
-# ---- venv ---------------------------------------------------------------------------------------
-if [ -n "${VENV:-}" ] && [ -f "$VENV/bin/activate" ]; then
-    set +u                      # some activate scripts touch unset variables
-    # shellcheck disable=SC1091
-    source "$VENV/bin/activate"
+# ---- environment (conda env at $VENV) ------------------------------------------------------
+# A conda env has no bin/activate of its own, so: use `conda activate` when conda is available,
+# and in every case put $VENV/bin first on PATH and call the env's python by its full path.
+# That way no step can silently run with the base/system python.
+if [ -n "${VENV:-}" ] && [ -x "$VENV/bin/python" ]; then
+    set +u                      # conda's shell hooks touch unset variables
+    if [ -n "${CONDA_EXE:-}" ] || command -v conda >/dev/null 2>&1; then
+        eval "$("${CONDA_EXE:-conda}" shell.bash hook 2>/dev/null)" && conda activate "$VENV" 2>/dev/null || true
+    fi
     set -u
-    _VENV_MSG="venv: $VENV"
+    export PATH="$VENV/bin:$PATH"
+    PY="$VENV/bin/python"
+    _VENV_MSG="env: $VENV"
 else
-    _VENV_MSG="WARNING: venv '${VENV:-<unset>}' not found — using the python on PATH"
+    echo "ERROR: environment '${VENV:-<unset>}' not found — run: bash scripts/00_setup_env.sh" >&2
+    exit 1
 fi
-if command -v python >/dev/null 2>&1; then PY=python; else PY=python3; fi
 export PYTHONUNBUFFERED=1       # live output through tee
 
 # ---- GPU / segmenter auto-resolution -----------------------------------------------------------

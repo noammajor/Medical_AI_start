@@ -34,6 +34,11 @@ paths = get_paths(cfg)
 g = Gate("R0_env", paths["checks_dir"])
 report = [f"python {sys.version.split()[0]}  ({sys.executable})", f"platform {platform.platform()}"]
 
+# Are we running in the project env (not conda base / system python)?
+venv_dir = os.path.realpath(cfg.get("VENV", ""))
+g.check(os.path.realpath(sys.prefix) == venv_dir, "running inside the project conda env",
+        f"sys.prefix={sys.prefix} expected={venv_dir}")
+
 v = sys.version_info
 g.check((3, 10) <= (v.major, v.minor) <= (3, 12), "python 3.10-3.12", f"{v.major}.{v.minor}")
 

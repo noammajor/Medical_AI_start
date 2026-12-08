@@ -2,7 +2,7 @@
 # =============================================================================================
 # R0 — environment setup (run once on the remote machine)
 #
-# What:  checks the output drive, creates $OUT_ROOT, an isolated Python env at $VENV, clones TRIDENT into
+# What:  checks the output drive, creates $OUT_ROOT, an isolated conda env at $VENV, clones TRIDENT into
 #        $VENV/src, installs TRIDENT + our requirements (all downloads cached inside $VENV/cache),
 #        then runs checks/check_env.py (gate R0_env).
 # Why:   the machine is shared (PDF "Technical Notes"): we work only inside our own folder and
@@ -34,27 +34,25 @@ if [ "$(cd "$HERE" && pwd)" != "$(mkdir -p "$WORK_ROOT" && cd "$WORK_ROOT" && pw
   echo "[setup] WARNING: this folder is not WORK_ROOT. Either move it to $WORK_ROOT or edit WORK_ROOT in config.env."
 fi
 
-# 1) Python env. TRIDENT needs Python 3.10–3.12. Prefer conda (lets us pick the version);
-#    fall back to venv if the system python3 is already 3.10–3.12.
+# 1) Conda env (the lab machine uses conda for everything). TRIDENT needs Python 3.10–3.12; we pin 3.11.
+#    `conda create -p` puts the env in a folder we choose (inside this project), not in conda's shared envs/.
+CONDA_BIN="${CONDA_EXE:-$(command -v conda || true)}"
+for c in "$HOME/anaconda3/bin/conda" "$HOME/miniconda3/bin/conda" "$HOME/miniforge3/bin/conda" /opt/conda/bin/conda; do
+  [ -n "$CONDA_BIN" ] && break; [ -x "$c" ] && CONDA_BIN="$c"
+done
+if [ -z "$CONDA_BIN" ]; then
+  echo "[setup] ERROR: conda not found. Open a terminal where 'conda --version' works (or set CONDA_EXE)." >&2; exit 1
+fi
 if [ ! -x "$VENV/bin/python" ]; then
-  if command -v conda >/dev/null 2>&1; then
-    echo "[setup] creating conda env at $VENV (python 3.11)"
-    # conda's package downloads go to a temporary folder next to the env (not the shared conda cache),
-    # removed once the env exists. Files in the env are hard links/copies, so removing it is safe.
-    # Subshell: conda's own cache (XDG_CACHE_HOME) also goes to the temp folder, so nothing is written
-    # into $VENV before conda creates it (conda refuses a non-empty target folder).
-    CONDA_TMP="$WORK_ROOT/.conda_pkgs_tmp"
-    ( export CONDA_PKGS_DIRS="$CONDA_TMP/pkgs" XDG_CACHE_HOME="$CONDA_TMP/xdg"
-      conda create -y -p "$VENV" python=3.11 pip )
-    rm -rf "$CONDA_TMP"
-  else
-    PYV=$(python3 -c 'import sys; print(f"{sys.version_info.major}{sys.version_info.minor:02d}")')
-    if [ "$PYV" -lt 310 ] || [ "$PYV" -gt 312 ]; then
-      echo "[setup] ERROR: python3 is $PYV and conda is not available. Need Python 3.10-3.12." >&2; exit 1
-    fi
-    echo "[setup] creating venv at $VENV"
-    python3 -m venv "$VENV"
-  fi
+  echo "[setup] creating conda env at $VENV (python 3.11) with $CONDA_BIN"
+  # conda's package downloads go to a temporary folder next to the env (not the shared conda cache),
+  # removed once the env exists (files in the env are hard links/copies, so removing it is safe).
+  # Subshell: conda's own cache (XDG_CACHE_HOME) also goes there, so nothing is written into $VENV
+  # before conda creates it (conda refuses a non-empty target folder).
+  CONDA_TMP="$WORK_ROOT/.conda_pkgs_tmp"
+  ( export CONDA_PKGS_DIRS="$CONDA_TMP/pkgs" XDG_CACHE_HOME="$CONDA_TMP/xdg"
+    "$CONDA_BIN" create -y -p "$VENV" python=3.11 pip )
+  rm -rf "$CONDA_TMP"
 fi
 PY="$VENV/bin/python"
 mkdir -p "$XDG_CACHE_HOME" "$HF_HOME" "$TORCH_HOME" "$TRIDENT_HOME" "$PIP_CACHE_DIR" "$MPLCONFIGDIR"

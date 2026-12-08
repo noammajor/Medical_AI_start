@@ -204,7 +204,7 @@ def binary_metrics(y_true, prob, threshold: float = 0.5, n_boot: int = 1000, see
 
 def output_drive_ok(cfg: dict | None = None) -> tuple[bool, Path]:
     """All outputs live under OUT_ROOT on the Expansion drive — never next to the code.
-    OUT_ROOT's parent (e.g. /Expansion/Yoli_Shavit_Lab) must already exist: if it doesn't, the drive is
+    OUT_ROOT's parent (e.g. /media/pathorad3090/Expansion/Yoli_Shavit_Lab) must already exist: if it doesn't, the drive is
     probably not mounted and creating folders would write onto the system disk. Returns (ok, parent)."""
     cfg = cfg or load_config()
     out_root = Path(cfg.get("OUT_ROOT") or get_paths(cfg)["job_dir"].parent)

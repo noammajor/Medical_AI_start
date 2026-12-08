@@ -3,29 +3,33 @@
 You will run this without Claude, so every step below is a command you can copy.
 The design (nodes, files passed between them, checks) is in `graph.md`. This file is the runbook.
 
-## 0. Copy the project to the remote (from this Mac)
+## 0. Get the code onto the remote (git)
 
+First time (on the remote):
 ```bash
-cd ~/Desktop/Medical_AI_start
-rsync -av --exclude '.venv*' --exclude 'tests/smoke/raw_slides' --exclude 'tests/smoke/data' \
-      --exclude 'tests/smoke/work' --exclude 'results' --exclude '__pycache__' \
-      IDH_task/  pathorad3090@<remote>:/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start/
+cd /home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start
+git clone https://github.com/noammajor/Medical_AI_start.git && cd Medical_AI_start
+git checkout idh-task-pipeline
+cd IDH_task
 ```
+After changes are pushed from the Mac: `git pull` inside `Medical_AI_start/`.
+`secrets.env`, `.venv`, `third_party/` are git-ignored, so pulling never touches them.
+
 Two locations on the remote (set in `config.env`):
 
 | what | where | why |
 |---|---|---|
-| code, `.venv`, TRIDENT clone (`third_party/TRIDENT`) | `/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start` (`WORK_ROOT`) | small; fast home disk |
-| everything the pipeline produces: TRIDENT job (contours, patch coords, **patch embeddings** `features_uni_v1/`), slide embeddings, models, figures, logs, checks, executed notebook, `predictions_test.csv` | `/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start` (`OUT_ROOT`) → `trident_job/` + `results/` | large (embeddings are GBs) |
+| code, `.venv`, TRIDENT clone (`third_party/TRIDENT`) | `/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start/Medical_AI_start/IDH_task` (`WORK_ROOT`) | small; fast home disk |
+| everything the pipeline produces: TRIDENT job (contours, patch coords, **patch embeddings** `features_uni_v1/`), slide embeddings, models, figures, logs, checks, executed notebook, `predictions_test.csv` | `/media/pathorad3090/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start` (`OUT_ROOT`) → `trident_job/` + `results/` | large (embeddings are GBs) |
 
-The setup script refuses to run if `/Expansion/Yoli_Shavit_Lab` does not exist, which usually means
+The setup script refuses to run if `/media/pathorad3090/Expansion/Yoli_Shavit_Lab` does not exist, which usually means
 the drive is not mounted. It never creates that folder itself, so nothing gets written to the system
 disk by mistake.
 
 ## 1. Configure (on the remote, once)
 
 ```bash
-cd /home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start
+cd /home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start/Medical_AI_start/IDH_task
 nano config.env          # set DATA_DIR (the folder that contains train/ and test/); check WORK_ROOT/OUT_ROOT
 cp secrets.env.example secrets.env && nano secrets.env   # paste the HuggingFace token from the task PDF
 chmod 600 secrets.env    # the token is a shared lab credential: never commit or print it
@@ -45,7 +49,7 @@ of the encoder/patch values: each encoder was trained at one patch size.
 
 ## 3. Run everything
 
-In the table below, `results/...` and `trident_job/...` mean `/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start/results/...` (and `.../trident_job/...`).
+In the table below, `results/...` and `trident_job/...` mean `/media/pathorad3090/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start/results/...` (and `.../trident_job/...`).
 
 ```bash
 tmux new -s idh                          # so a dropped SSH session doesn't kill the run
@@ -89,7 +93,7 @@ Common fixes:
 ## 5. What to send / bring back
 
 - To the lab: `results/predictions_test.csv` and the notebook (`results/notebook/IDH_pipeline.ipynb` + `.html`).
-- Back to this repo (to close the remote checks in `checks.md`), from `/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start/`: `results/checks_summary.md`,
+- Back to this repo (to close the remote checks in `checks.md`), from `/media/pathorad3090/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start/`: `results/checks_summary.md`,
   `results/checks/*.txt`, `results/env_report.txt`, `results/model/cv_metrics.json`,
   `results/model_selection.json`. These are small text files; no slide data and no token.
 

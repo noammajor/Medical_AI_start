@@ -20,10 +20,10 @@
 t-SNE+LR+predict merged into B5, ABMIL = B6/R7b, EXPECT_* and IDH_CONFIG added to contract,
 integration test added as the gate for cross-node edges.
 
-**D12 (user, 2026-12-08):** code at `/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start`; ALL outputs
-(TRIDENT job incl. embeddings, results, logs, models, notebook, checks) at `/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start`.
+**D12 (user, 2026-12-08):** code at `/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start/Medical_AI_start/IDH_task`; ALL outputs
+(TRIDENT job incl. embeddings, results, logs, models, notebook, checks) at `/media/pathorad3090/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start`.
 Nothing is saved next to the code: `common.output_drive_ok()` — setup, check_env and check_notebook stop
-without writing if `/Expansion/Yoli_Shavit_Lab` is missing. Lead edited `checks/check_notebook.py` (B7 finished;
+without writing if `/media/pathorad3090/Expansion/Yoli_Shavit_Lab` is missing. Lead edited `checks/check_notebook.py` (B7 finished;
 user requirement change, not a gate failure).
 
 **D13 (2026-12-08):** TRIDENT pinned to commit 27f72476 (= the local copy, verified by diff); setup checks it out, R0 gate verifies it. Not vendored (licence CC BY-NC-ND; clone is git-ignored).

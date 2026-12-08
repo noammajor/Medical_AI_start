@@ -5,8 +5,8 @@ Status: **BUILD COMPLETE 2026-12-08** — RUN graph (R0–R9) pending on the rem
 Source task: `Computational Pathology Hello World (local) (1).pdf` (Sheba CP Lab).
 Tool: TRIDENT 0.3.2 (local copy at `~/Downloads/TRIDENT-main`, skill `.claude/skills/trident`).
 Deliverable root (this machine): `Medical_AI_start/IDH_task/` → copied to the remote machine as
-`/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start` (code) and run there **without Claude Code**;
-all outputs go to `/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start` (D12).
+`/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start/Medical_AI_start/IDH_task` (code) and run there **without Claude Code**;
+all outputs go to `/media/pathorad3090/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start` (D12).
 
 ---
 
@@ -37,8 +37,8 @@ every node is instead verified by unit + integration tests on synthetic data (87
 ```
 NAME=noam
 DATA_DIR=<folder with train/ and test/>   # PDF: /media/<computer>/Expansion/data/IDH_Benchmark/IDH_TCGA_benchmark
-WORK_ROOT=/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start   # code + .venv + third_party/TRIDENT
-OUT_ROOT=/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start                     # all outputs (parent must pre-exist)
+WORK_ROOT=/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start/Medical_AI_start/IDH_task   # code + .venv + third_party/TRIDENT
+OUT_ROOT=/media/pathorad3090/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start                     # all outputs (parent must pre-exist)
 JOB_DIR=$OUT_ROOT/trident_job    # all TRIDENT outputs (incl. patch embeddings)
 RESULTS=$OUT_ROOT/results        # all our outputs
 ENCODER=uni_v1  MAG=20  PATCH=256  OVERLAP=0
@@ -83,7 +83,7 @@ output of the one before.
 
 | Node | Script (built by) | Input | Output | Gate (code) — pass condition | What you learn here |
 |---|---|---|---|---|---|
-| **R0 setup** | `scripts/00_setup_env.sh` (B1) | config.env | `$WORK_ROOT/.venv`, `$OUT_ROOT/`, `results/env_report.txt` | `check_env.py`: py 3.10–3.12; `/Expansion/Yoli_Shavit_Lab` exists + output dir writable + free space there; torch, openslide, h5py, trident import; GPU listed or CPU mode declared; `encoder_factory($ENCODER)` loads (proves HF access) | Isolated envs, gated HF models |
+| **R0 setup** | `scripts/00_setup_env.sh` (B1) | config.env | `$WORK_ROOT/.venv`, `$OUT_ROOT/`, `results/env_report.txt` | `check_env.py`: py 3.10–3.12; `/media/pathorad3090/Expansion/Yoli_Shavit_Lab` exists + output dir writable + free space there; torch, openslide, h5py, trident import; GPU listed or CPU mode declared; `encoder_factory($ENCODER)` loads (proves HF access) | Isolated envs, gated HF models |
 | **R1 inventory** | `src/inventory.py` (B2) | DATA_DIR | manifest.csv, wsi_lists | `check_manifest.py`: 125 slides read by openslide; train=100 with 51 IDH+/49 IDH−; test=25 with empty labels; every slide has mpp (or flagged); slide_ids unique; case_id parsed | WSI pyramids, mpp vs magnification, TCGA barcodes (patient ≠ slide) |
 | **R2 segment** | `scripts/02_segment.sh` (B3) | wsi_list_all | geojson/contours/thumbnails | `check_trident.py --stage seg`: one geojson + contour per slide; no errored slide in `wsi_states/` | Tissue segmentation (HEST model vs Otsu) |
 | **R3 seg QA** | `src/seg_qa.py` (B4) | R2 outputs + manifest | results/seg_qa/ | `check_seg_qa.py`: csv has 125 rows; contact sheets exist; outlier list written | Answers PDF Q2.1–2.3: false-positive background, missed tissue, pen/label artifacts — **you review the contact sheets by eye; the script ranks which slides to look at** |
@@ -152,7 +152,7 @@ encoder/classifier and the written explanations (B6, B7).
 | D8 | Split = top-level `train/` and `test/` folders in DATA_DIR (user). Labels inside train/ are auto-detected (label subfolders or a CSV/XLSX); ambiguous → stop and print the tree; `LABELS_CSV` override | User knows the split layout, not the label layout. |
 | D9 | Encoder `uni_v1` with the HF token from the PDF, supplied via git-ignored `secrets.env` | User: "the one the doc tells us; there's a token in the doc". The PDF leaves the model choice open and gives a token for gated models. |
 | D10 | Local env + public test slides downloaded, smoke pipeline **built but not run** | User: "download it, but don't run it". Unit tests on synthetic data still run here, because they test individual scripts, not the pipeline. |
-| D12 | Code at `/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start`; outputs under `/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start` (own subfolder so the shared lab folder isn't cluttered). Setup + R0 refuse to create `/Expansion/Yoli_Shavit_Lab` | User-specified locations. Never creating the parent prevents writing GBs to the system disk when the drive isn't mounted. |
+| D12 | Code at `/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start/Medical_AI_start/IDH_task`; outputs under `/media/pathorad3090/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start` (own subfolder so the shared lab folder isn't cluttered). Setup + R0 refuse to create `/media/pathorad3090/Expansion/Yoli_Shavit_Lab` | User-specified locations. Never creating the parent prevents writing GBs to the system disk when the drive isn't mounted. |
 | D13 | TRIDENT is not vendored; setup clones it and pins `TRIDENT_COMMIT=27f72476…` (upstream main 2026-11-26). R0 FAILs if the checkout differs | The local copy we built and tested against equals that commit exactly (diffed). The `v0.3.2` tag is older (48 files differ, incl. `run_batch_of_slides.py`). TRIDENT's licence is CC BY-NC-ND, so we don't redistribute it. |
 | D11 | ABMIL added as R7b; R8 uses whichever of LR/ABMIL has higher grouped-CV AUC; both test CSVs saved | User approved the optional comparison. Picking the model by CV only keeps the test set untouched. |
 

@@ -65,7 +65,7 @@ except Exception as e:  # noqa: BLE001
 # than the code (config OUT_ROOT). Check the drive where the big files go.
 out_dir = paths["job_dir"]
 out_root = Path(cfg.get("OUT_ROOT") or out_dir.parent)
-out_parent = out_root.parent          # e.g. /Expansion/Yoli_Shavit_Lab — must pre-exist (never created by us)
+out_parent = out_root.parent          # e.g. /media/pathorad3090/Expansion/Yoli_Shavit_Lab — must pre-exist (never created by us)
 g.check(out_parent.is_dir(), "output folder's parent exists (drive mounted)", str(out_parent))
 if out_parent.is_dir():
     out_dir.mkdir(parents=True, exist_ok=True)

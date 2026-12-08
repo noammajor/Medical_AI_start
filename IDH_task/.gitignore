@@ -1,0 +1,11 @@
+.venv*/
+secrets.env
+tests/smoke/raw_slides/
+tests/smoke/data/
+tests/smoke/work/
+results/
+trident_job*/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+third_party/

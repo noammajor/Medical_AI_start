@@ -1,0 +1,36 @@
+# build evidence 2026-12-08 11:49:11
+## pytest .venv_local (numpy 2.5.5)
+...............                                                          [100%]
+87 passed in 208.62s (0:03:28)
+## pytest anaconda (numpy 1.26.4)
+..............s                                                          [100%]
+86 passed, 1 skipped in 214.85s (0:03:34)
+## bash -n
+ok scripts/00_setup_env.sh
+ok scripts/02_segment.sh
+ok scripts/02b_segment_ablation.sh
+ok scripts/03_coords.sh
+ok scripts/04_features.sh
+ok scripts/_lib.sh
+ok scripts/run_all.sh
+ok tests/smoke/make_fixture.sh
+ok tests/smoke/run_smoke.sh
+## py_compile
+ok all
+## notebook structure gate
+PASS heading for QABMIL with non-empty section :: 'Optional - Attention-based Deep MIL (Ilse, Tomczak & Welling' -> 2532 md chars, 1 code cells
+PASS no HuggingFace token in notebook :: 0 token-like strings
+GATE PASS -> /private/tmp/claude-501/s/817712504387/scratchpad/b1/results/checks/R9_notebook.txt
+## secret scan (hf_ + 20 chars), excluding venv/slides
+none
+## smoke fixture (built, not run)
+CMU-1-Small-Region.svs
+CMU-1.svs
+CMU-3.svs
+ls: tests/smoke/work: No such file or directory
+
+## re-verification after D12 (code/output locations) 2026-12-08 12:06:44
+87 passed in 314.75s (0:05:14)
+bash -n ok
+env gate split-roots: PASS; missing-drive: FAIL without creating dirs (scratch configs)
+## no-local-results rule 2026-12-08 12:19:50: check_env + check_notebook write nothing when output drive missing (tested both cases); local results/ removed (was empty); test_notebook+integration+classifier: 10 passed

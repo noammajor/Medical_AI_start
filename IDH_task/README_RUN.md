@@ -19,7 +19,7 @@ Two locations on the remote (set in `config.env`):
 
 | what | where | why |
 |---|---|---|
-| code, `.venv`, TRIDENT clone (`third_party/TRIDENT`) | `/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start/Medical_AI_start/IDH_task` (`WORK_ROOT`) | small; fast home disk |
+| code, `.venv` (incl. TRIDENT clone in `.venv/src/` and **every download**: pip packages, UNI + segmentation model weights in `.venv/cache/`) | `/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start/Medical_AI_start/IDH_task` (`WORK_ROOT`) | small; fast home disk |
 | everything the pipeline produces: TRIDENT job (contours, patch coords, **patch embeddings** `features_uni_v1/`), slide embeddings, models, figures, logs, checks, executed notebook, `predictions_test.csv` | `/media/pathorad3090/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start` (`OUT_ROOT`) → `trident_job/` + `results/` | large (embeddings are GBs) |
 
 The setup script refuses to run if `/media/pathorad3090/Expansion/Yoli_Shavit_Lab` does not exist, which usually means
@@ -41,7 +41,7 @@ ls "$(grep ^DATA_DIR config.env | cut -d= -f2 | awk '{print $1}')"   # should sh
 ```bash
 bash scripts/00_setup_env.sh
 ```
-This creates `.venv` (conda if available, else venv), clones TRIDENT to `third_party/TRIDENT` and checks out the pinned commit (`TRIDENT_COMMIT` in config.env: the exact version this code was tested against; don't change it casually), creates the output folders on /Expansion, installs
+This creates `.venv` (conda if available, else venv), clones TRIDENT into `.venv/src/TRIDENT` and checks out the pinned commit (`TRIDENT_COMMIT` in config.env: the exact version this code was tested against; don't change it casually), creates the output folders on /Expansion, installs
 everything inside the env, and runs the **R0 check**. It also loads UNI once, which proves the token
 has access. If the check says `encoder 'uni_v1' loads :: FAIL`, the token's HF account has no UNI
 access. Set `ENCODER=conch_v15`, `PATCH=512` in config.env (or ask the lab). Never change only one

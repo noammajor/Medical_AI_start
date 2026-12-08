@@ -9,3 +9,4 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 third_party/
+.conda_pkgs_tmp/

@@ -101,6 +101,13 @@ if not args.skip_encoder:
         g.check(False, f"encoder '{enc}' loads",
                 f"{type(e).__name__}: {str(e)[:300]} -> check HF_TOKEN and that the token's account was granted access to the model on HuggingFace")
 
+# Downloads must be cached inside the env folder, not in ~/.cache of the shared account.
+venv = os.path.realpath(cfg.get("VENV", ""))
+for var in ("HF_HOME", "TORCH_HOME", "TRIDENT_HOME", "PIP_CACHE_DIR", "XDG_CACHE_HOME"):
+    val = os.environ.get(var, "")
+    inside = bool(val) and bool(venv) and os.path.realpath(val).startswith(venv + os.sep)
+    g.check(inside, f"{var} points inside the env", val or "not set -> would use ~/.cache (run via scripts/, which load config.env)")
+
 want = cfg.get("TRIDENT_COMMIT", "").strip()
 if want:
     try:

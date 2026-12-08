@@ -2,7 +2,8 @@
 # =============================================================================================
 # R0 — environment setup (run once on the remote machine)
 #
-# What:  checks the output drive, creates $OUT_ROOT, an isolated Python env at $VENV, installs TRIDENT + our requirements,
+# What:  checks the output drive, creates $OUT_ROOT, an isolated Python env at $VENV, clones TRIDENT into
+#        $VENV/src, installs TRIDENT + our requirements (all downloads cached inside $VENV/cache),
 #        then runs checks/check_env.py (gate R0_env).
 # Why:   the machine is shared (PDF "Technical Notes"): we work only inside our own folder and
 #        install packages only inside our own environment, never system-wide.
@@ -38,7 +39,14 @@ fi
 if [ ! -x "$VENV/bin/python" ]; then
   if command -v conda >/dev/null 2>&1; then
     echo "[setup] creating conda env at $VENV (python 3.11)"
-    conda create -y -p "$VENV" python=3.11 pip
+    # conda's package downloads go to a temporary folder next to the env (not the shared conda cache),
+    # removed once the env exists. Files in the env are hard links/copies, so removing it is safe.
+    # Subshell: conda's own cache (XDG_CACHE_HOME) also goes to the temp folder, so nothing is written
+    # into $VENV before conda creates it (conda refuses a non-empty target folder).
+    CONDA_TMP="$WORK_ROOT/.conda_pkgs_tmp"
+    ( export CONDA_PKGS_DIRS="$CONDA_TMP/pkgs" XDG_CACHE_HOME="$CONDA_TMP/xdg"
+      conda create -y -p "$VENV" python=3.11 pip )
+    rm -rf "$CONDA_TMP"
   else
     PYV=$(python3 -c 'import sys; print(f"{sys.version_info.major}{sys.version_info.minor:02d}")')
     if [ "$PYV" -lt 310 ] || [ "$PYV" -gt 312 ]; then
@@ -49,6 +57,8 @@ if [ ! -x "$VENV/bin/python" ]; then
   fi
 fi
 PY="$VENV/bin/python"
+mkdir -p "$XDG_CACHE_HOME" "$HF_HOME" "$TORCH_HOME" "$TRIDENT_HOME" "$PIP_CACHE_DIR" "$MPLCONFIGDIR"
+echo "[setup] all downloads are cached inside the env: $XDG_CACHE_HOME"
 "$PY" -m pip install -q --upgrade pip
 
 # 2) TRIDENT source (we call its run_batch_of_slides.py). Clone once; record the commit for reproducibility.

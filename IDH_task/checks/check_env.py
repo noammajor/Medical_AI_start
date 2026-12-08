@@ -101,6 +101,17 @@ if not args.skip_encoder:
         g.check(False, f"encoder '{enc}' loads",
                 f"{type(e).__name__}: {str(e)[:300]} -> check HF_TOKEN and that the token's account was granted access to the model on HuggingFace")
 
+want = cfg.get("TRIDENT_COMMIT", "").strip()
+if want:
+    try:
+        got = subprocess.run(["git", "-C", cfg["TRIDENT_SRC"], "rev-parse", "HEAD"],
+                             capture_output=True, text=True, timeout=20).stdout.strip()
+    except Exception as e:  # noqa: BLE001
+        got = f"error: {e}"
+    report.append(f"trident commit {got}")
+    g.check(got == want, "TRIDENT at the pinned commit (TRIDENT_COMMIT)",
+            f"HEAD={got[:12] or 'not a git checkout'} pinned={want[:12]} -> re-run scripts/00_setup_env.sh")
+
 try:
     smi = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
                          capture_output=True, text=True, timeout=20).stdout.strip()

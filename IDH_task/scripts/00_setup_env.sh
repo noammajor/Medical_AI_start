@@ -57,6 +57,14 @@ if [ ! -f "$TRIDENT_SRC/run_batch_of_slides.py" ]; then
   mkdir -p "$(dirname "$TRIDENT_SRC")"
   git clone https://github.com/mahmoodlab/TRIDENT.git "$TRIDENT_SRC"
 fi
+# Pin the exact version our scripts and gates were tested against (wsi_states format, flags, h5 attrs
+# can change between TRIDENT versions; the v0.3.2 tag is older than what we used).
+if [ -n "${TRIDENT_COMMIT:-}" ] && [ -d "$TRIDENT_SRC/.git" ]; then
+  ( cd "$TRIDENT_SRC" && { git cat-file -e "$TRIDENT_COMMIT^{commit}" 2>/dev/null || git fetch -q origin; } \
+      && git checkout -q "$TRIDENT_COMMIT" ) \
+    || { echo "[setup] ERROR: could not check out TRIDENT_COMMIT=$TRIDENT_COMMIT in $TRIDENT_SRC" >&2; exit 1; }
+  echo "[setup] TRIDENT pinned to $TRIDENT_COMMIT"
+fi
 ( cd "$TRIDENT_SRC" && git rev-parse HEAD 2>/dev/null || echo "no-git" ) > "$RESULTS/trident_commit.txt"
 
 # 3) Install TRIDENT (editable) + our requirements, inside the env only.

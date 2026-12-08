@@ -153,6 +153,7 @@ encoder/classifier and the written explanations (B6, B7).
 | D9 | Encoder `uni_v1` with the HF token from the PDF, supplied via git-ignored `secrets.env` | User: "the one the doc tells us; there's a token in the doc". The PDF leaves the model choice open and gives a token for gated models. |
 | D10 | Local env + public test slides downloaded, smoke pipeline **built but not run** | User: "download it, but don't run it". Unit tests on synthetic data still run here, because they test individual scripts, not the pipeline. |
 | D12 | Code at `/home/pathorad3090/Projects/Yoli_Shavit_Lab/Noam_IDH_Start`; outputs under `/Expansion/Yoli_Shavit_Lab/Noam_IDH_Start` (own subfolder so the shared lab folder isn't cluttered). Setup + R0 refuse to create `/Expansion/Yoli_Shavit_Lab` | User-specified locations. Never creating the parent prevents writing GBs to the system disk when the drive isn't mounted. |
+| D13 | TRIDENT is not vendored; setup clones it and pins `TRIDENT_COMMIT=27f72476…` (upstream main 2026-11-26). R0 FAILs if the checkout differs | The local copy we built and tested against equals that commit exactly (diffed). The `v0.3.2` tag is older (48 files differ, incl. `run_batch_of_slides.py`). TRIDENT's licence is CC BY-NC-ND, so we don't redistribute it. |
 | D11 | ABMIL added as R7b; R8 uses whichever of LR/ABMIL has higher grouped-CV AUC; both test CSVs saved | User approved the optional comparison. Picking the model by CV only keeps the test set untouched. |
 
 ---
@@ -192,3 +193,4 @@ Proven during this build. The next run starts from these:
 8. **Pin BLAS threads for many small sklearn fits**: with 8-thread OpenBLAS, nested CV + permutations ran 40× slower (B5). `train_classifier.py --blas_threads 1`.
 9. **Sourcing config with an unset/remote WORK_ROOT creates folders locally.** `run_all.sh --list` must not source `_lib.sh`. Any local dry-run must use `IDH_CONFIG` pointing at a scratch config.
 10. **Cross-node edges need their own test**: each node's tests passed alone. `tests/test_integration.py` (LR folds → ABMIL → selection → all gates → collector) is the check for those edges.
+11. **Pin third-party code by commit, not by version string.** TRIDENT's `pyproject` says 0.3.2 on both the tag and a much newer main. Only a commit hash identifies the code the gates were written against.

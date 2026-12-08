@@ -37,7 +37,7 @@ ls "$(grep ^DATA_DIR config.env | cut -d= -f2 | awk '{print $1}')"   # should sh
 ```bash
 bash scripts/00_setup_env.sh
 ```
-This creates `.venv` (conda if available, else venv), clones TRIDENT to `third_party/TRIDENT`, creates the output folders on /Expansion, installs
+This creates `.venv` (conda if available, else venv), clones TRIDENT to `third_party/TRIDENT` and checks out the pinned commit (`TRIDENT_COMMIT` in config.env: the exact version this code was tested against; don't change it casually), creates the output folders on /Expansion, installs
 everything inside the env, and runs the **R0 check**. It also loads UNI once, which proves the token
 has access. If the check says `encoder 'uni_v1' loads :: FAIL`, the token's HF account has no UNI
 access. Set `ENCODER=conch_v15`, `PATCH=512` in config.env (or ask the lab). Never change only one

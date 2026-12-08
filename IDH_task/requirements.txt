@@ -1,0 +1,11 @@
+# Installed on top of TRIDENT (which brings torch, openslide, h5py, shapely, timm, transformers...).
+scikit-learn>=1.3
+pandas
+matplotlib
+joblib
+openpyxl          # only needed if the labels come as an .xlsx file
+jupyter
+nbconvert
+nbformat
+ipykernel
+pytest

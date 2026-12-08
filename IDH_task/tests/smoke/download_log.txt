@@ -1,0 +1,7 @@
+total 889088
+drwxr-xr-x@ 5 noammajor  staff        160 Dec  8 11:12 .
+drwxr-xr-x@ 5 noammajor  staff        160 Dec  8 11:11 ..
+-rw-r--r--@ 1 noammajor  staff    1938955 Dec  8 11:11 CMU-1-Small-Region.svs
+-rw-r--r--@ 1 noammajor  staff  177552579 Dec  8 11:12 CMU-1.svs
+-rw-r--r--@ 1 noammajor  staff  253815723 Dec  8 11:13 CMU-3.svs
+DL_OK

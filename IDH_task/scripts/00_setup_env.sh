@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# =============================================================================================
+# R0 — environment setup (run once on the remote machine)
+#
+# What:  checks the output drive, creates $OUT_ROOT, an isolated Python env at $VENV, installs TRIDENT + our requirements,
+#        then runs checks/check_env.py (gate R0_env).
+# Why:   the machine is shared (PDF "Technical Notes"): we work only inside our own folder and
+#        install packages only inside our own environment, never system-wide.
+# Out:   $VENV, $RESULTS/env_report.txt, $RESULTS/checks/R0_env.txt
+# Rerun: safe — existing env / clone are reused.
+# =============================================================================================
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck disable=SC1091
+source "$HERE/config.env"
+[ -f "$HERE/secrets.env" ] && source "$HERE/secrets.env"
+
+# Outputs go to the Expansion drive. Never create its lab folder ourselves: if the drive is not
+# mounted, `mkdir -p` would silently write everything onto the system disk instead.
+OUT_PARENT="$(dirname "$OUT_ROOT")"
+if [ ! -d "$OUT_PARENT" ]; then
+  echo "[setup] ERROR: $OUT_PARENT does not exist — is the Expansion drive mounted? (check: df -h | grep -i expansion)" >&2; exit 1
+fi
+if ! touch "$OUT_PARENT/.write_test_$$" 2>/dev/null; then
+  echo "[setup] ERROR: no write permission in $OUT_PARENT" >&2; exit 1
+fi
+rm -f "$OUT_PARENT/.write_test_$$"
+mkdir -p "$WORK_ROOT" "$OUT_ROOT" "$JOB_DIR" "$RESULTS/logs"
+echo "[setup] code: $WORK_ROOT   outputs: $OUT_ROOT"
+
+echo "[setup] project dir: $HERE   (config WORK_ROOT=$WORK_ROOT)"
+if [ "$(cd "$HERE" && pwd)" != "$(mkdir -p "$WORK_ROOT" && cd "$WORK_ROOT" && pwd)" ]; then
+  echo "[setup] WARNING: this folder is not WORK_ROOT. Either move it to $WORK_ROOT or edit WORK_ROOT in config.env."
+fi
+
+# 1) Python env. TRIDENT needs Python 3.10–3.12. Prefer conda (lets us pick the version);
+#    fall back to venv if the system python3 is already 3.10–3.12.
+if [ ! -x "$VENV/bin/python" ]; then
+  if command -v conda >/dev/null 2>&1; then
+    echo "[setup] creating conda env at $VENV (python 3.11)"
+    conda create -y -p "$VENV" python=3.11 pip
+  else
+    PYV=$(python3 -c 'import sys; print(f"{sys.version_info.major}{sys.version_info.minor:02d}")')
+    if [ "$PYV" -lt 310 ] || [ "$PYV" -gt 312 ]; then
+      echo "[setup] ERROR: python3 is $PYV and conda is not available. Need Python 3.10-3.12." >&2; exit 1
+    fi
+    echo "[setup] creating venv at $VENV"
+    python3 -m venv "$VENV"
+  fi
+fi
+PY="$VENV/bin/python"
+"$PY" -m pip install -q --upgrade pip
+
+# 2) TRIDENT source (we call its run_batch_of_slides.py). Clone once; record the commit for reproducibility.
+if [ ! -f "$TRIDENT_SRC/run_batch_of_slides.py" ]; then
+  echo "[setup] cloning TRIDENT into $TRIDENT_SRC"
+  mkdir -p "$(dirname "$TRIDENT_SRC")"
+  git clone https://github.com/mahmoodlab/TRIDENT.git "$TRIDENT_SRC"
+fi
+( cd "$TRIDENT_SRC" && git rev-parse HEAD 2>/dev/null || echo "no-git" ) > "$RESULTS/trident_commit.txt"
+
+# 3) Install TRIDENT (editable) + our requirements, inside the env only.
+"$PY" -m pip install -q -e "$TRIDENT_SRC" 2>&1 | tee "$RESULTS/logs/00_pip_trident.log" | tail -5
+"$PY" -m pip install -q -r "$HERE/requirements.txt" 2>&1 | tee "$RESULTS/logs/00_pip_reqs.log" | tail -5
+
+# 4) Gate.
+cd "$HERE"
+"$PY" checks/check_env.py "$@"
